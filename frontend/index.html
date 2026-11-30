@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asistente Técnico de Obra IA</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #182026;
+      --muted: #5c7080;
+      --accent: #d97706;
+      --accent-dark: #b45309;
+      --border: #dce2e8;
+      --user-bg: #1e293b;
+      --bot-bg: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    .api-bar { display: flex; gap: 8px; align-items: center; }
+    .api-bar input {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fff;
+      min-width: 240px;
+    }
+    .api-bar button, .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .api-bar button:hover, .btn:hover { background: var(--accent-dark); }
+    .layout {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .chat-box {
+      height: 430px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 4px;
+      margin-bottom: 12px;
+    }
+    .msg {
+      padding: 12px 14px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      line-height: 1.45;
+      font-size: 0.95rem;
+    }
+    .msg.user {
+      background: var(--user-bg);
+      color: #fff;
+      align-self: flex-end;
+      max-width: 85%;
+    }
+    .msg.bot {
+      background: var(--bot-bg);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      max-width: 92%;
+    }
+    .tools-tag {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .composer { display: flex; gap: 8px; }
+    .composer input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      font-size: 0.8rem;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mat-item {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+      font-size: 0.88rem;
+    }
+    .mat-item:last-child { border-bottom: none; }
+    .mat-price { font-weight: 700; color: var(--accent-dark); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Asistente Técnico de Obra IA</h1>
+    <div class="api-bar">
+      <input id="apiUrl" type="text" value="http://127.0.0.1:8000" title="URL del backend FastAPI" />
+      <button onclick="verificarEstado()">Conectar</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <div class="chips">
+        <span class="chip" onclick="usarEjemplo('Necesito fundir una placa de 5m x 4m de 12 cm en concreto 3000 psi y ver el precio del cemento')">Placa + cemento</span>
+        <span class="chip" onclick="usarEjemplo('Calcula un muro de 6m de largo por 2.5m de alto en bloque_4 descontando 1.8 m2 de vanos')">Muro bloque_4</span>
+        <span class="chip" onclick="usarEjemplo('Qué recomendaciones de seguridad, curado y desencofrado debo tener en cuenta en obra?')">Seguridad y curado</span>
+      </div>
+
+      <div id="chatBox" class="chat-box">
+        <div class="msg bot">Hola, soy tu Asistente Técnico de Obra. Puedo ayudarte con cubicaciones de concreto y mampostería, precios de referencia desde GitHub y guías de seguridad o curado.</div>
+      </div>
+
+      <form class="composer" onsubmit="enviarMensaje(event)">
+        <input id="mensajeInput" type="text" placeholder="Escribe tu consulta de obra..." required />
+        <button class="btn" type="submit">Enviar</button>
+      </form>
+    </section>
+
+    <aside class="card">
+      <h2 style="margin-top:0; font-size:1.05rem;">Catálogo de Materiales (GitHub)</h2>
+      <div id="estadoApi" style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">Estado: verificando...</div>
+      <div id="listaMateriales">Cargando catálogo...</div>
+    </aside>
+  </main>
+
+  <script>
+    const historial = [];
+
+    function getBaseUrl() {
+      return document.getElementById("apiUrl").value.trim().replace(/\/+$/, "");
+    }
+
+    function usarEjemplo(texto) {
+      document.getElementById("mensajeInput").value = texto;
+      document.getElementById("mensajeInput").focus();
+    }
+
+    function agregarMensaje(rol, texto, herramientas = []) {
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = `msg ${rol}`;
+      div.textContent = texto;
+
+      if (rol === "bot" && herramientas.length > 0) {
+        const tag = document.createElement("div");
+        tag.className = "tools-tag";
+        tag.textContent = "Herramientas usadas: " + herramientas.join(", ");
+        div.appendChild(tag);
+      }
+
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function verificarEstado() {
+      const base = getBaseUrl();
+      const estadoEl = document.getElementById("estadoApi");
+      try {
+        const res = await fetch(`${base}/health`);
+        const data = await res.json();
+        estadoEl.textContent = `Conectado (${data.status}) · Groq configurado: ${data.groq_configurado ? "Sí" : "No (respaldo activo)"}`;
+      } catch (e) {
+        estadoEl.textContent = "Sin conexión con el backend.";
+      }
+      cargarMateriales();
+    }
+
+    async function cargarMateriales() {
+      const base = getBaseUrl();
+      const cont = document.getElementById("listaMateriales");
+      try {
+        const res = await fetch(`${base}/materiales`);
+        const data = await res.json();
+        const mats = data.materiales || [];
+        const moneda = data.moneda || "COP";
+        if (!mats.length) {
+          cont.textContent = "Sin materiales disponibles.";
+          return;
+        }
+        cont.innerHTML = mats.map(m => `
+          <div class="mat-item">
+            <div><strong>${m.nombre}</strong> <span style="color:var(--muted);">(${m.unidad || ""})</span></div>
+            <div class="mat-price">$${Number(m.precio_unitario || 0).toLocaleString("es-CO")} ${moneda}</div>
+          </div>
+        `).join("");
+      } catch (e) {
+        cont.textContent = "No se pudo cargar el catálogo.";
+      }
+    }
+
+    async function enviarMensaje(event) {
+      event.preventDefault();
+      const input = document.getElementById("mensajeInput");
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      agregarMensaje("user", texto);
+      input.value = "";
+
+      try {
+        const res = await fetch(`${getBaseUrl()}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mensaje: texto, historial })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          agregarMensaje("bot", `Error: ${data.detail || res.statusText}`);
+          return;
+        }
+        agregarMensaje("bot", data.respuesta, data.herramientas_usadas || []);
+        historial.push({ role: "user", content: texto });
+        historial.push({ role: "assistant", content: data.respuesta });
+      } catch (e) {
+        agregarMensaje("bot", "No fue posible comunicarse con el servidor FastAPI.");
+      }
+    }
+
+    verificarEstado();
+  </script>
+</body>
+</html>
