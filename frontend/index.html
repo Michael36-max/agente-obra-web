@@ -1,262 +1,357 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asistente Técnico de Obra IA</title>
-  <style>
-    :root {
-      --bg: #f4f5f7;
-      --card: #ffffff;
-      --text: #182026;
-      --muted: #5c7080;
-      --accent: #d97706;
-      --accent-dark: #b45309;
-      --border: #dce2e8;
-      --user-bg: #1e293b;
-      --bot-bg: #f8fafc;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-    header {
-      background: #0f172a;
-      color: #fff;
-      padding: 16px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    header h1 { margin: 0; font-size: 1.2rem; }
-    .api-bar { display: flex; gap: 8px; align-items: center; }
-    .api-bar input {
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid #475569;
-      background: #1e293b;
-      color: #fff;
-      min-width: 240px;
-    }
-    .api-bar button, .btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .api-bar button:hover, .btn:hover { background: var(--accent-dark); }
-    .layout {
-      max-width: 1100px;
-      margin: 20px auto;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 18px;
-    }
-    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    .chat-box {
-      height: 430px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding-right: 4px;
-      margin-bottom: 12px;
-    }
-    .msg {
-      padding: 12px 14px;
-      border-radius: 10px;
-      white-space: pre-wrap;
-      line-height: 1.45;
-      font-size: 0.95rem;
-    }
-    .msg.user {
-      background: var(--user-bg);
-      color: #fff;
-      align-self: flex-end;
-      max-width: 85%;
-    }
-    .msg.bot {
-      background: var(--bot-bg);
-      border: 1px solid var(--border);
-      align-self: flex-start;
-      max-width: 92%;
-    }
-    .tools-tag {
-      margin-top: 8px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .composer { display: flex; gap: 8px; }
-    .composer input {
-      flex: 1;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-    }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .chip {
-      font-size: 0.8rem;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .mat-item {
-      border-bottom: 1px solid var(--border);
-      padding: 8px 0;
-      font-size: 0.88rem;
-    }
-    .mat-item:last-child { border-bottom: none; }
-    .mat-price { font-weight: 700; color: var(--accent-dark); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAESTRO · Asistente Técnico de Obra</title>
+<style>
+:root{
+  --bg:#f3efe7; --card:#fffdf9; --ink:#24211d; --muted:#6f685d; --line:#e3dbcd;
+  --side:#26231f; --side-ink:#d9d2c5; --yellow:#ffc22e; --orange:#e8641b; --green:#2f8f5b; --red:#c2412d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+/* Menú lateral */
+.side{position:fixed;inset:0 auto 0 0;width:258px;background:var(--side);color:var(--side-ink);padding:22px 18px;overflow-y:auto;z-index:20}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid #47423a}
+.brand svg{width:48px;height:48px;flex:none}
+.brand b{display:block;color:#fff;font-size:1.15rem;letter-spacing:.08em}
+.brand small{color:var(--yellow);font-size:.68rem;letter-spacing:.16em}
+.side h2{font-size:.68rem;letter-spacing:.14em;color:#9c9488;margin:22px 8px 8px}
+.nav{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:1px solid transparent;border-radius:10px;background:none;color:inherit;text-align:left;text-decoration:none;font-size:.9rem}
+.nav:hover,.nav.active{background:#37322b;border-color:#5a5245;color:#fff}
+.nav i{font-style:normal;width:20px;text-align:center;color:var(--yellow)}
+.stripes{height:10px;border-radius:4px;margin-top:24px;background:repeating-linear-gradient(135deg,var(--yellow) 0 12px,#1b1916 12px 24px)}
+
+/* Contenido */
+main{margin-left:258px;padding:22px clamp(16px,3vw,40px) 40px}
+.wrap{max-width:1160px;margin:auto}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.top h1{font-size:1.25rem;margin:0;flex:1}
+.menu-btn{display:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 11px}
+.status{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-size:.8rem}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--yellow)}
+.status.ok .dot{background:var(--green)} .status.off .dot{background:var(--red)}
+
+.hero{display:grid;grid-template-columns:1.35fr 1fr;align-items:end;gap:10px;background-color:var(--yellow);background-image:linear-gradient(#0000000d 1px,transparent 1px),linear-gradient(90deg,#0000000d 1px,transparent 1px);background-size:32px 32px;border-radius:20px;overflow:hidden;min-height:330px}
+.hero-text{align-self:center;padding:38px 0 38px clamp(22px,4vw,48px)}
+.hero h2{font-size:clamp(1.7rem,3.3vw,2.7rem);line-height:1.12;margin:0 0 16px}
+.hero h2 span{color:#fff;background:var(--side);padding:0 10px;border-radius:8px}
+.hero p{max-width:470px;line-height:1.55;margin:0 0 22px}
+.btn{border:0;border-radius:10px;background:var(--side);color:#fff;font-weight:700;padding:11px 18px;text-decoration:none;display:inline-block}
+.btn:hover{background:#000}
+.btn:disabled{opacity:.5;cursor:wait}
+.hero svg{width:100%;max-height:340px;display:block}
+
+.section-title{margin:30px 0 14px;scroll-margin-top:16px}
+.section-title small{color:var(--orange);font-weight:800;letter-spacing:.14em;font-size:.72rem}
+.section-title h2{margin:4px 0 0;font-size:1.4rem}
+
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.quick button{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);transition:.15s}
+.quick button:hover{border-color:var(--orange);transform:translateY(-2px)}
+.quick svg{width:62px;height:62px;flex:none;background:#fff1c9;border-radius:10px}
+.quick b{display:block;margin-bottom:3px}
+.quick span{font-size:.82rem;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;scroll-margin-top:16px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.card-head h3{margin:0;font-size:1rem}
+.link{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:.8rem;color:var(--ink)}
+.link:hover{border-color:var(--orange)}
+.chat-box{height:430px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 6px 4px 0;margin-bottom:12px}
+.msg{padding:12px 15px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:.93rem;max-width:90%}
+.msg.user{align-self:flex-end;background:var(--side);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:#f6f1e7;border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.error{border-color:var(--red);color:var(--red)}
+.tools-tag{margin-top:8px;font-size:.75rem;color:var(--muted)}
+.composer{display:flex;gap:8px}
+.field{width:100%;min-width:0;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.composer .btn{background:var(--orange)}
+.note{font-size:.75rem;color:var(--muted);margin:10px 0 0}
+#listaMateriales{max-height:430px;overflow-y:auto;margin-top:8px;font-size:.88rem}
+.mat{padding:10px 0;border-bottom:1px solid var(--line)}
+.mat small{color:var(--muted)}
+.mat div:last-child{font-weight:800;color:var(--orange);margin-top:2px}
+
+.safety{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.safety button{text-align:left;background:var(--side);color:var(--side-ink);border:0;border-radius:14px;padding:18px;line-height:1.5}
+.safety b{display:block;color:var(--yellow);margin-bottom:4px}
+
+details{margin-top:26px;font-size:.85rem;color:var(--muted)}
+details div{display:flex;gap:8px;margin-top:10px;max-width:520px}
+
+@media(max-width:1050px){.grid{grid-template-columns:1fr}.quick,.safety{grid-template-columns:1fr}}
+@media(max-width:800px){
+  .side{transform:translateX(-100%);transition:.2s;visibility:hidden}
+  .side.open{transform:none;visibility:visible;box-shadow:0 0 0 100vmax #0007}
+  main{margin-left:0}
+  .menu-btn{display:block}
+  .hero{grid-template-columns:1fr}
+  .hero-text{padding:28px 22px 0}
+  .hero svg{max-height:260px}
+  .top h1{font-size:1rem}
+}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Asistente Técnico de Obra IA</h1>
-    <div class="api-bar">
-      <input id="apiUrl" type="text" value="http://127.0.0.1:8000" title="URL del backend FastAPI" />
-      <button onclick="verificarEstado()">Conectar</button>
-    </div>
+
+<aside class="side" id="side">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2 43 13v22L24 46 5 35V13Z" fill="#ffc22e"/><path d="M13 33V16l11 11 11-11v17" fill="none" stroke="#26231f" stroke-width="4.5" stroke-linejoin="round"/></svg>
+    <div><b>MAESTRO</b><small>TÉCNICO DE OBRA</small></div>
+  </div>
+  <h2>PLATAFORMA</h2>
+  <a class="nav active" href="#inicio"><i>⌂</i>Inicio</a>
+  <a class="nav" href="#asistente"><i>✦</i>Asistente técnico</a>
+  <a class="nav" href="#catalogo"><i>▤</i>Catálogo de materiales</a>
+  <h2>HERRAMIENTAS</h2>
+  <a class="nav" href="#calculos"><i>▦</i>Cubicaciones</a>
+  <a class="nav" href="#seguridad"><i>⛑</i>Seguridad y curado</a>
+  <div class="stripes"></div>
+</aside>
+
+<main id="inicio">
+<div class="wrap">
+  <header class="top">
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú">☰</button>
+    <h1>Asistente técnico de obra</h1>
+    <div class="status" id="estado" role="status"><span class="dot"></span><span id="estadoTexto">Conectando…</span></div>
   </header>
 
-  <main class="layout">
+  <section class="hero">
+    <div class="hero-text">
+      <h2>Hola, soy <span>MAESTRO</span>, tu apoyo en obra.</h2>
+      <p>Te ayudo a cubicar concreto y mampostería, consultar precios de referencia y repasar guías de seguridad, curado y desencofrado.</p>
+      <a class="btn" href="#asistente">Hacer una consulta →</a>
+    </div>
+    <svg viewBox="0 0 400 320" role="img" aria-label="Castor constructor con casco frente a una obra">
+      <!-- grúa y edificio -->
+      <g stroke="#26231f" stroke-width="5" fill="none" opacity=".35">
+        <path d="M335 320V35M355 320V35M335 70l20 30-20 30 20 30-20 30 20 30-20 30 20 30M150 38h240M345 8 170 38M345 8l45 30M345 8v30M180 38v65"/>
+        <path d="M20 320V150h95v170M20 193h95M20 236h95M20 279h95M52 150v170M84 150v170"/>
+      </g>
+      <rect x="163" y="103" width="34" height="20" fill="#e8641b"/>
+      <!-- cola -->
+      <ellipse cx="292" cy="270" rx="34" ry="58" transform="rotate(48 292 270)" fill="#5b3a24"/>
+      <path d="m268 258 48 38m-35-49 45 36m-71-12 43 34" stroke="#3f2818" stroke-width="3"/>
+      <!-- cuerpo y chaleco -->
+      <path d="M135 320c0-90 25-135 75-135s75 45 75 135Z" fill="#8a5a36"/>
+      <path d="M147 320c2-62 12-100 37-117l26 45 26-45c25 17 35 55 37 117Z" fill="#e8641b"/>
+      <path d="M145 285h130M210 248v72" stroke="#fff3b0" stroke-width="10"/>
+      <!-- cabeza -->
+      <circle cx="155" cy="112" r="17" fill="#6e4529"/><circle cx="265" cy="112" r="17" fill="#6e4529"/>
+      <ellipse cx="210" cy="146" rx="66" ry="60" fill="#9b673f"/>
+      <ellipse cx="210" cy="174" rx="42" ry="28" fill="#e9c9a0"/>
+      <circle cx="187" cy="138" r="8" fill="#1f140c"/><circle cx="233" cy="138" r="8" fill="#1f140c"/>
+      <circle cx="190" cy="135" r="2.5" fill="#fff"/><circle cx="236" cy="135" r="2.5" fill="#fff"/>
+      <ellipse cx="210" cy="161" rx="14" ry="9" fill="#3f2818"/>
+      <path d="M192 179q18 12 36 0" stroke="#3f2818" stroke-width="3" fill="none"/>
+      <path d="M199 184h22v20h-22zM210 184v20" fill="#fff" stroke="#3f2818" stroke-width="2"/>
+      <!-- casco -->
+      <path d="M148 108c2-76 122-76 124 0Z" fill="#fffdf9" stroke="#26231f" stroke-width="4"/>
+      <path d="M198 53h24v53h-24z" fill="#ffc22e" stroke="#26231f" stroke-width="4"/>
+      <rect x="134" y="103" width="152" height="14" rx="7" fill="#fffdf9" stroke="#26231f" stroke-width="4"/>
+      <!-- plano enrollado y mano -->
+      <g transform="rotate(-18 137 262)"><rect x="82" y="246" width="112" height="30" rx="6" fill="#2f6f9f"/><path d="M96 246v30M180 246v30" stroke="#fff" stroke-width="3"/></g>
+      <ellipse cx="164" cy="258" rx="17" ry="14" fill="#6e4529"/>
+    </svg>
+  </section>
+
+  <div class="section-title" id="calculos"><small>CONSULTA RÁPIDA</small><h2>¿Qué vamos a calcular hoy?</h2></div>
+  <div class="quick">
+    <button data-q="Necesito fundir una placa de 5m x 4m de 12 cm en concreto 3000 psi y ver el precio del cemento">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="m8 30 24-12 24 12-24 12Z" fill="#b9b3a8"/><path d="M8 30v9l24 12V42Z" fill="#8b857a"/><path d="M56 30v9L32 51V42Z" fill="#6f695f"/></svg>
+      <div><b>Placa de concreto</b><span>Volumen, materiales y cemento</span></div>
+    </button>
+    <button data-q="Calcula un muro de 6m de largo por 2.5m de alto en bloque_4 descontando 1.8 m2 de vanos">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 16h44v32H10Z" fill="#d3602a"/><path d="M10 27h44M10 38h44M32 16v11M21 27v11M43 27v11M32 38v10" stroke="#fff1c9" stroke-width="2.5"/></svg>
+      <div><b>Muro en bloque</b><span>Unidades descontando vanos</span></div>
+    </button>
+    <button data-q="¿Cuál es el precio de referencia del cemento?">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 12h28l-3 6 5 34H16l5-34Z" fill="#c9a66b"/><path d="M19 28h26v13H19Z" fill="#26231f"/><path d="M24 34.5h16" stroke="#ffc22e" stroke-width="3"/></svg>
+      <div><b>Precios de materiales</b><span>Valores de referencia en COP</span></div>
+    </button>
+  </div>
+
+  <div class="section-title" id="asistente"><small>ASISTENTE Y CATÁLOGO</small><h2>Consulta a MAESTRO</h2></div>
+  <div class="grid">
     <section class="card">
-      <div class="chips">
-        <span class="chip" onclick="usarEjemplo('Necesito fundir una placa de 5m x 4m de 12 cm en concreto 3000 psi y ver el precio del cemento')">Placa + cemento</span>
-        <span class="chip" onclick="usarEjemplo('Calcula un muro de 6m de largo por 2.5m de alto en bloque_4 descontando 1.8 m2 de vanos')">Muro bloque_4</span>
-        <span class="chip" onclick="usarEjemplo('Qué recomendaciones de seguridad, curado y desencofrado debo tener en cuenta en obra?')">Seguridad y curado</span>
-      </div>
-
-      <div id="chatBox" class="chat-box">
-        <div class="msg bot">Hola, soy tu Asistente Técnico de Obra. Puedo ayudarte con cubicaciones de concreto y mampostería, precios de referencia desde GitHub y guías de seguridad o curado.</div>
-      </div>
-
-      <form class="composer" onsubmit="enviarMensaje(event)">
-        <input id="mensajeInput" type="text" placeholder="Escribe tu consulta de obra..." required />
-        <button class="btn" type="submit">Enviar</button>
+      <div class="card-head"><h3>Conversación</h3><button class="link" id="nuevaBtn">+ Nueva conversación</button></div>
+      <div class="chat-box" id="chatBox" aria-live="polite"></div>
+      <form class="composer" id="form">
+        <input class="field" id="mensajeInput" placeholder="Ej: placa de 3m x 4m de 10 cm…" aria-label="Tu consulta" autocomplete="off" required>
+        <button class="btn" id="enviarBtn">Enviar</button>
       </form>
+      <p class="note">Respuestas orientativas: verifica cantidades y criterios con el profesional responsable de la obra.</p>
     </section>
 
-    <aside class="card">
-      <h2 style="margin-top:0; font-size:1.05rem;">Catálogo de Materiales (GitHub)</h2>
-      <div id="estadoApi" style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">Estado: verificando...</div>
-      <div id="listaMateriales">Cargando catálogo...</div>
+    <aside class="card" id="catalogo">
+      <div class="card-head"><h3>Materiales</h3><button class="link" id="recargarBtn">Actualizar</button></div>
+      <input class="field" id="buscar" type="search" placeholder="Buscar material…" aria-label="Buscar material">
+      <div id="listaMateriales">Cargando catálogo…</div>
     </aside>
-  </main>
+  </div>
 
-  <script>
-    const historial = [];
+  <div class="section-title" id="seguridad"><small>BUENAS PRÁCTICAS</small><h2>Seguridad, curado y desencofrado</h2></div>
+  <div class="safety">
+    <button data-q="¿Qué elementos de protección personal y medidas de seguridad debo tener en obra?"><b>⛑ Seguridad en obra</b>Protección personal y medidas preventivas.</button>
+    <button data-q="¿Cómo debo hacer el curado del concreto y por cuánto tiempo?"><b>💧 Curado</b>Métodos y tiempos para el concreto.</button>
+    <button data-q="¿Qué debo tener en cuenta antes de desencofrar?"><b>🪵 Desencofrado</b>Criterios antes de retirar formaletas.</button>
+  </div>
 
-    function getBaseUrl() {
-      return document.getElementById("apiUrl").value.trim().replace(/\/+$/, "");
+  <details>
+    <summary>Configuración de conexión</summary>
+    <div><input class="field" id="apiUrl" aria-label="URL del backend FastAPI"><button class="btn" id="conectarBtn">Conectar</button></div>
+  </details>
+</div>
+</main>
+
+<script>
+// ⚠️ CAMBIA ESTO por la URL pública de tu backend en Railway
+const RAILWAY_URL = "https://agente-obra-web-production.up.railway.app";
+
+const $ = id => document.getElementById(id);
+const esLocal = ["localhost", "127.0.0.1", ""].includes(location.hostname);
+const SALUDO = "Hola 👷 Soy MAESTRO. Cuéntame qué vas a construir, con sus medidas, o pregúntame por precios, seguridad y curado.";
+let historial = [], materiales = [], sesion = 0, ocupado = false;
+
+$("apiUrl").value = esLocal ? "http://127.0.0.1:8000" : RAILWAY_URL;
+const base = () => $("apiUrl").value.trim().replace(/\/+$/, "");
+
+function crear(tag, clase, texto) {
+  const el = document.createElement(tag);
+  if (clase) el.className = clase;
+  if (texto !== undefined) el.textContent = texto;
+  return el;
+}
+
+function agregarMensaje(rol, texto, herramientas = []) {
+  const div = crear("div", "msg " + rol, texto);
+  if (herramientas.length) div.appendChild(crear("div", "tools-tag", "Herramientas usadas: " + herramientas.join(", ")));
+  $("chatBox").appendChild(div);
+  $("chatBox").scrollTop = $("chatBox").scrollHeight;
+  return div;
+}
+
+function nuevaConversacion() {
+  sesion++;
+  historial = [];
+  ocupado = false;
+  $("enviarBtn").disabled = false;
+  $("chatBox").replaceChildren();
+  agregarMensaje("bot", SALUDO);
+}
+
+async function enviarMensaje(e) {
+  e.preventDefault();
+  const texto = $("mensajeInput").value.trim();
+  if (!texto || ocupado) return;
+  const miSesion = sesion;
+  ocupado = true;
+  $("enviarBtn").disabled = true;
+  $("mensajeInput").value = "";
+  agregarMensaje("user", texto);
+  const espera = agregarMensaje("bot", "MAESTRO está calculando…");
+  try {
+    const res = await fetch(base() + "/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensaje: texto, historial })
+    });
+    const data = await res.json();
+    if (miSesion !== sesion) return;
+    espera.remove();
+    if (!res.ok) {
+      const detalle = typeof data.detail === "string" ? data.detail : res.status;
+      agregarMensaje("bot error", "Error: " + detalle);
+      return;
     }
+    agregarMensaje("bot", data.respuesta, data.herramientas_usadas || []);
+    historial.push({ role: "user", content: texto }, { role: "assistant", content: data.respuesta });
+  } catch {
+    if (miSesion !== sesion) return;
+    espera.remove();
+    agregarMensaje("bot error", "No fue posible comunicarse con el servidor. Intenta de nuevo.");
+  } finally {
+    if (miSesion === sesion) { ocupado = false; $("enviarBtn").disabled = false; }
+  }
+}
 
-    function usarEjemplo(texto) {
-      document.getElementById("mensajeInput").value = texto;
-      document.getElementById("mensajeInput").focus();
-    }
+function estado(clase, texto) {
+  $("estado").className = "status " + clase;
+  $("estadoTexto").textContent = texto;
+}
 
-    function agregarMensaje(rol, texto, herramientas = []) {
-      const box = document.getElementById("chatBox");
-      const div = document.createElement("div");
-      div.className = `msg ${rol}`;
-      div.textContent = texto;
+async function verificarEstado() {
+  estado("", "Conectando…");
+  cargarMateriales();
+  try {
+    const res = await fetch(base() + "/health");
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    estado("ok", data.groq_configurado ? "Listo para consultar" : "Conectado · modo respaldo");
+  } catch {
+    estado("off", "Sin conexión");
+  }
+}
 
-      if (rol === "bot" && herramientas.length > 0) {
-        const tag = document.createElement("div");
-        tag.className = "tools-tag";
-        tag.textContent = "Herramientas usadas: " + herramientas.join(", ");
-        div.appendChild(tag);
-      }
+function pintarMateriales() {
+  const filtro = $("buscar").value.toLowerCase();
+  const lista = materiales.filter(m => String(m.nombre).toLowerCase().includes(filtro));
+  const filas = lista.map(m => {
+    const fila = crear("div", "mat");
+    const nombre = crear("div");
+    nombre.append(crear("strong", "", m.nombre), crear("small", "", m.unidad ? " (" + m.unidad + ")" : ""));
+    fila.append(nombre, crear("div", "", "$" + Number(m.precio_unitario || 0).toLocaleString("es-CO") + " " + m.moneda));
+    return fila;
+  });
+  $("listaMateriales").replaceChildren(...(filas.length ? filas : ["Sin materiales para mostrar."]));
+}
 
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
+async function cargarMateriales() {
+  try {
+    const res = await fetch(base() + "/materiales");
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    materiales = (data.materiales || []).map(m => ({ ...m, moneda: data.moneda || "COP" }));
+    pintarMateriales();
+  } catch {
+    materiales = [];
+    $("listaMateriales").textContent = "No se pudo cargar el catálogo.";
+  }
+}
 
-    async function verificarEstado() {
-      const base = getBaseUrl();
-      const estadoEl = document.getElementById("estadoApi");
-      try {
-        const res = await fetch(`${base}/health`);
-        const data = await res.json();
-        estadoEl.textContent = `Conectado (${data.status}) · Groq configurado: ${data.groq_configurado ? "Sí" : "No (respaldo activo)"}`;
-      } catch (e) {
-        estadoEl.textContent = "Sin conexión con el backend.";
-      }
-      cargarMateriales();
-    }
+$("form").addEventListener("submit", enviarMensaje);
+$("nuevaBtn").addEventListener("click", nuevaConversacion);
+$("conectarBtn").addEventListener("click", verificarEstado);
+$("recargarBtn").addEventListener("click", cargarMateriales);
+$("buscar").addEventListener("input", pintarMateriales);
 
-    async function cargarMateriales() {
-      const base = getBaseUrl();
-      const cont = document.getElementById("listaMateriales");
-      try {
-        const res = await fetch(`${base}/materiales`);
-        const data = await res.json();
-        const mats = data.materiales || [];
-        const moneda = data.moneda || "COP";
-        if (!mats.length) {
-          cont.textContent = "Sin materiales disponibles.";
-          return;
-        }
-        cont.innerHTML = mats.map(m => `
-          <div class="mat-item">
-            <div><strong>${m.nombre}</strong> <span style="color:var(--muted);">(${m.unidad || ""})</span></div>
-            <div class="mat-price">$${Number(m.precio_unitario || 0).toLocaleString("es-CO")} ${moneda}</div>
-          </div>
-        `).join("");
-      } catch (e) {
-        cont.textContent = "No se pudo cargar el catálogo.";
-      }
-    }
+// Las tarjetas llenan el chat; el usuario ajusta medidas y envía
+document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => {
+  $("mensajeInput").value = b.dataset.q;
+  $("asistente").scrollIntoView();
+  $("mensajeInput").focus({ preventScroll: true });
+}));
 
-    async function enviarMensaje(event) {
-      event.preventDefault();
-      const input = document.getElementById("mensajeInput");
-      const texto = input.value.trim();
-      if (!texto) return;
+$("menuBtn").addEventListener("click", e => { e.stopPropagation(); $("side").classList.toggle("open"); });
+document.addEventListener("click", e => {
+  const nav = e.target.closest(".nav");
+  if (nav) {
+    document.querySelectorAll(".nav").forEach(n => n.classList.toggle("active", n === nav));
+    $("side").classList.remove("open");
+  } else if (!$("side").contains(e.target)) $("side").classList.remove("open");
+});
 
-      agregarMensaje("user", texto);
-      input.value = "";
-
-      try {
-        const res = await fetch(`${getBaseUrl()}/chat`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mensaje: texto, historial })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          agregarMensaje("bot", `Error: ${data.detail || res.statusText}`);
-          return;
-        }
-        agregarMensaje("bot", data.respuesta, data.herramientas_usadas || []);
-        historial.push({ role: "user", content: texto });
-        historial.push({ role: "assistant", content: data.respuesta });
-      } catch (e) {
-        agregarMensaje("bot", "No fue posible comunicarse con el servidor FastAPI.");
-      }
-    }
-
-    verificarEstado();
-  </script>
+nuevaConversacion();
+verificarEstado();
+</script>
 </body>
 </html>
