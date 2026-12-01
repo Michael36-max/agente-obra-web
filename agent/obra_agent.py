@@ -172,7 +172,7 @@ def _ejecutar_respaldo_obra(mensaje: str, motivo: str = "") -> Dict[str, Any]:
 def ejecutar_agente_obra(mensaje: str, historial: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
     """Ejecuta el agente con Groq + tool-calling y con respaldo automático si hay fallo de API/modelo."""
     api_key = os.getenv("GROQ_API_KEY", "").strip()
-    model_name = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+    model_name = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant").strip()
 
     if not api_key:
         return _ejecutar_respaldo_obra(mensaje, motivo="GROQ_API_KEY no configurada")
@@ -228,4 +228,5 @@ def ejecutar_agente_obra(mensaje: str, historial: Optional[List[Dict[str, str]]]
         }
 
     except Exception as exc:
-        return _ejecutar_respaldo_obra(mensaje, motivo=f"Groq no disponible ({type(exc).__name__})")
+        print("GROQ_ERR:", repr(exc), flush=True)
+        return _ejecutar_respaldo_obra(mensaje, motivo=f"Groq no disponible ({type(exc).__name__}: {exc})")
