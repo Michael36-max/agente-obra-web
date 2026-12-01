@@ -65,11 +65,22 @@ main{margin-left:258px;padding:22px clamp(16px,3vw,40px) 40px}
 .card-head h3{margin:0;font-size:1rem}
 .link{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:.8rem;color:var(--ink)}
 .link:hover{border-color:var(--orange)}
-.chat-box{height:430px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 6px 4px 0;margin-bottom:12px}
-.msg{padding:12px 15px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:.93rem;max-width:90%}
+.chat-box{height:430px;min-width:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 6px 4px 0;margin-bottom:12px}
+.msg{flex:none;min-width:0;padding:12px 15px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:.93rem;max-width:90%}
 .msg.user{align-self:flex-end;background:var(--side);color:#fff;border-bottom-right-radius:4px}
 .msg.bot{align-self:flex-start;background:#f6f1e7;border:1px solid var(--line);border-bottom-left-radius:4px}
 .msg.error{border-color:var(--red);color:var(--red)}
+.msg.md{white-space:normal}
+.msg.md>*{flex:none;margin:0 0 10px}
+.msg.md>:last-child{margin-bottom:0}
+.msg.md :is(h1,h2,h3,h4){font-size:1rem;margin:0 0 8px}
+.msg.md :is(ul,ol){padding-left:20px}
+.msg.md code{background:#0000000f;border-radius:4px;padding:1px 4px;font-size:.85em}
+.msg.md pre{overflow-x:auto}
+.table-wrap{overflow-x:auto}
+.msg.md table{width:100%;border-collapse:collapse;font-size:.86rem;background:#fff}
+.msg.md :is(th,td){border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:90px;overflow-wrap:normal}
+.msg.md th{background:var(--yellow)}
 .tools-tag{margin-top:8px;font-size:.75rem;color:var(--muted)}
 .composer{display:flex;gap:8px}
 .field{width:100%;min-width:0;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
@@ -87,7 +98,7 @@ main{margin-left:258px;padding:22px clamp(16px,3vw,40px) 40px}
 details{margin-top:26px;font-size:.85rem;color:var(--muted)}
 details div{display:flex;gap:8px;margin-top:10px;max-width:520px}
 
-@media(max-width:1050px){.grid{grid-template-columns:1fr}.quick,.safety{grid-template-columns:1fr}}
+@media(max-width:1050px){.grid{grid-template-columns:minmax(0,1fr)}.quick,.safety{grid-template-columns:1fr}}
 @media(max-width:800px){
   .side{transform:translateX(-100%);transition:.2s;visibility:hidden}
   .side.open{transform:none;visibility:visible;box-shadow:0 0 0 100vmax #0007}
@@ -213,6 +224,8 @@ details div{display:flex;gap:8px;margin-top:10px;max-width:520px}
 </div>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script>
 // ⚠️ CAMBIA ESTO por la URL pública de tu backend en Railway
 const RAILWAY_URL = "https://agente-obra-web-production.up.railway.app";
@@ -232,11 +245,32 @@ function crear(tag, clase, texto) {
   return el;
 }
 
+// Convierte el Markdown del asistente en HTML seguro.
+// Si las librerías no cargan, se muestra como texto plano.
+function pintarMarkdown(el, texto) {
+  if (!window.marked || !window.DOMPurify) return;
+  el.classList.add("md");
+  el.innerHTML = DOMPurify.sanitize(marked.parse(texto, { gfm: true, breaks: true }), {
+    FORBID_TAGS: ["img", "style", "form", "input", "button"], FORBID_ATTR: ["style", "class", "id"]
+  });
+  el.querySelectorAll("table").forEach(t => {
+    const caja = crear("div", "table-wrap");
+    t.replaceWith(caja);
+    caja.appendChild(t);
+  });
+  el.querySelectorAll("a").forEach(a => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
+}
+
 function agregarMensaje(rol, texto, herramientas = []) {
   const div = crear("div", "msg " + rol, texto);
+  if (rol === "bot") pintarMarkdown(div, String(texto));
   if (herramientas.length) div.appendChild(crear("div", "tools-tag", "Herramientas usadas: " + herramientas.join(", ")));
   $("chatBox").appendChild(div);
-  $("chatBox").scrollTop = $("chatBox").scrollHeight;
+  // En respuestas largas, deja visible el comienzo
+  const box = $("chatBox");
+  box.scrollTop = rol === "bot"
+    ? box.scrollTop + div.getBoundingClientRect().top - box.getBoundingClientRect().top
+    : box.scrollHeight;
   return div;
 }
 
